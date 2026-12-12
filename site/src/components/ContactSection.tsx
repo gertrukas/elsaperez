@@ -1,8 +1,15 @@
+import { connection } from "next/server";
 import ContactForm from "@/components/ContactForm";
 import ContactInfo from "@/components/ContactInfo";
 import SectionHeading from "@/components/SectionHeading";
 
-export default function ContactSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
+export default async function ContactSection({ headingLevel = "h2" }: { headingLevel?: "h1" | "h2" }) {
+  // Lee la llave pública al atender la petición: si el build no tuvo la variable, el captcha funciona igual.
+  // `env` aparte evita que Next sustituya process.env.NEXT_PUBLIC_* al compilar.
+  await connection();
+  const { env } = process;
+  const recaptchaSiteKey = env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY?.trim() ?? "";
+
   return (
     <section id="contacto" className="section relative overflow-hidden">
       <div className="pointer-events-none absolute -right-40 top-20 size-[30rem] rounded-full bg-accent/5 blur-3xl" aria-hidden />
@@ -24,7 +31,7 @@ export default function ContactSection({ headingLevel = "h2" }: { headingLevel?:
           </div>
         </div>
         <div data-reveal="right">
-          <ContactForm />
+          <ContactForm recaptchaSiteKey={recaptchaSiteKey} />
         </div>
       </div>
     </section>

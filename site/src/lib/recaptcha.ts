@@ -3,18 +3,22 @@ import "server-only";
 /**
  * Valida el token de reCAPTCHA v3 en el servidor.
  * Exige success, la misma action y score >= RECAPTCHA_MIN_SCORE (0.5).
- * Sin RECAPTCHA_SECRET_KEY no se exige captcha (sólo para desarrollo).
+ * Sin RECAPTCHA_SECRET_KEY no se exige captcha (sólo para desarrollo; en producción se rechaza todo).
  */
 let warned = false;
 
 export async function verifyRecaptcha(token: unknown, action: string): Promise<boolean> {
   const secret = process.env.RECAPTCHA_SECRET_KEY?.trim();
   if (!secret) {
+    // En producción nunca se deja el formulario sin captcha.
+    const production = process.env.NODE_ENV === "production";
     if (!warned) {
-      console.warn("[recaptcha] RECAPTCHA_SECRET_KEY no configurado: captcha desactivado");
+      console[production ? "error" : "warn"](production
+        ? "[recaptcha] Sin llave de captcha en producción: se rechazan todos los envíos"
+        : "[recaptcha] RECAPTCHA_SECRET_KEY no configurado: captcha desactivado (desarrollo)");
       warned = true;
     }
-    return true;
+    return !production;
   }
   if (typeof token !== "string" || !token || token.length > 4096) return false;
 

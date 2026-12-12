@@ -12,7 +12,7 @@ type FieldErrors = Partial<Record<"name" | "email" | "phone" | "eventType" | "ev
 
 const initial = { name: "", email: "", phone: "", eventType: "", eventDate: "", city: "", message: "", website: "" };
 
-export default function ContactForm() {
+export default function ContactForm({ recaptchaSiteKey }: { recaptchaSiteKey: string }) {
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
@@ -20,8 +20,8 @@ export default function ContactForm() {
   const phoneRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    loadRecaptcha().catch(() => {});
-  }, []);
+    loadRecaptcha(recaptchaSiteKey).catch(() => {});
+  }, [recaptchaSiteKey]);
 
   const set = (key: keyof typeof initial) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setValues((v) => ({ ...v, [key]: e.target.value }));
@@ -64,7 +64,7 @@ export default function ContactForm() {
     setStatus("sending");
     setMessage("");
     try {
-      const recaptcha = await getRecaptchaToken("contacto");
+      const recaptcha = await getRecaptchaToken(recaptchaSiteKey, "contacto");
       const res = await fetch("/api/contacto", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

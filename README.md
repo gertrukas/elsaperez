@@ -44,7 +44,7 @@ En producción van en Plesk → Node.js → Environment variables de `elsaurbina
 | Variable | Cuándo se lee | Valor |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | build | `https://elsaurbina.com` |
-| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | build | llave pública reCAPTCHA v3 |
+| `NEXT_PUBLIC_RECAPTCHA_SITE_KEY` | arranque | llave pública reCAPTCHA v3 |
 | `RECAPTCHA_SECRET_KEY` | arranque | llave secreta reCAPTCHA v3 |
 | `RECAPTCHA_MIN_SCORE` | arranque | `0.5` |
 | `SMTP_HOST` | arranque | servidor SMTP del dominio |
@@ -55,9 +55,9 @@ En producción van en Plesk → Node.js → Environment variables de `elsaurbina
 | `CONTACTO_TO` | arranque | buzón que recibe los mensajes |
 | `NEXT_TELEMETRY_DISABLED` | build | `1` |
 
-Las `NEXT_PUBLIC_*` se incrustan al compilar: defínelas antes de `npm run build` y reconstruye si
-cambian. Tras cambiar cualquier variable, reinicia la app. Sin `RECAPTCHA_SECRET_KEY` el captcha no
-se exige (sólo desarrollo); con la secreta pero sin la llave pública se bloquean todos los envíos.
+`NEXT_PUBLIC_SITE_URL` se incrusta al compilar: defínela antes de `npm run build` y reconstruye si
+cambia. Tras cambiar cualquier variable, reinicia la app. Sin `RECAPTCHA_SECRET_KEY` el captcha no
+se exige en desarrollo y en producción se rechazan todos los envíos; con la secreta pero sin la llave pública se bloquean todos los envíos.
 
 ## Despliegue (Plesk)
 
