@@ -154,6 +154,9 @@ export default function ContactForm({ recaptchaSiteKey }: { recaptchaSiteKey: st
       <div className="flex flex-col gap-4 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-xs leading-relaxed text-secondary-muted">
           Al enviar aceptas el <Link href="/aviso-privacidad" className="text-accent underline underline-offset-2">aviso de privacidad</Link>.
+          Este sitio está protegido por reCAPTCHA y aplican la{" "}
+          <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Política de privacidad</a> y los{" "}
+          <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">Términos del servicio</a> de Google.
         </p>
         <button type="submit" className="btn-primary shrink-0" disabled={status === "sending"}>
           {status === "sending" ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}

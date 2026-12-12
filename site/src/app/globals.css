@@ -215,6 +215,10 @@ body {
   &[aria-invalid="true"] { border-color: #f87171; }
 }
 
+/* Badge flotante de reCAPTCHA v3 oculto: chocaba con el botón de WhatsApp. Google lo permite si
+   el formulario muestra el aviso "Este sitio está protegido por reCAPTCHA..." (ContactForm). */
+.grecaptcha-badge { visibility: hidden !important; }
+
 /* ---------- Revelado al hacer scroll (MotionProvider) ---------- */
 
 [data-reveal] {
