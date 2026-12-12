@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Loader2, Send } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Loader2, Send } from "lucide-react";
 import { EVENT_TYPES } from "@/content/data";
+import { saveReceipt } from "@/lib/contact-receipt";
 import { caretAfterFormat, formatPhone, phoneDigits } from "@/lib/phone";
 import { getRecaptchaToken, loadRecaptcha } from "@/lib/recaptcha-client";
 import { cn } from "@/lib/utils";
@@ -12,66 +14,11 @@ type FieldErrors = Partial<Record<"name" | "email" | "phone" | "eventType" | "ev
 
 const initial = { name: "", email: "", phone: "", eventType: "", eventDate: "", city: "", message: "", website: "" };
 
-/** Confirmación de envío: sube la página al inicio y muestra los datos enviados. */
-function SentDialog({ data, onClose }: { data: typeof initial; onClose: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog || dialog.open) return;
-    // Sin foco previo, al cerrar el navegador no regresa la página hasta el formulario.
-    (document.activeElement as HTMLElement | null)?.blur();
-    dialog.showModal();
-    // El foco inicial cae en "Cerrar"; en pantallas chicas eso ocultaría el título.
-    dialog.scrollTop = 0;
-    window.scrollTo({ top: 0 });
-  }, []);
-
-  const rows = [
-    ["Nombre", data.name.trim()],
-    ["Correo", data.email.trim()],
-    ["Teléfono", data.phone],
-    ["Tipo de evento", data.eventType],
-    // Mediodía local: evita que la zona horaria recorra la fecha un día.
-    ["Fecha", data.eventDate && new Date(`${data.eventDate}T12:00:00`).toLocaleDateString("es-MX", { dateStyle: "long" })],
-    ["Ciudad", data.city.trim()],
-    ["Mensaje", data.message.trim()],
-  ].filter(([, value]) => value);
-
-  return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      aria-labelledby="sent-title"
-      className="card m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto bg-ink p-6 text-secondary backdrop:bg-black/75 sm:p-8"
-    >
-      <div className="text-center">
-        <CheckCircle2 className="mx-auto size-12 text-accent" aria-hidden />
-        <h2 id="sent-title" className="mt-4 font-display text-3xl font-semibold">¡Gracias por escribir!</h2>
-        <p className="mt-3 text-secondary-muted">
-          Recibimos tu mensaje. Te responderemos muy pronto para platicar sobre tu evento.
-        </p>
-      </div>
-      <dl className="mt-6 divide-y divide-accent/15 border-y border-accent/15 text-sm">
-        {rows.map(([term, value]) => (
-          <div key={term} className="grid gap-1 py-3 sm:grid-cols-[8rem_1fr] sm:gap-4">
-            <dt className="text-secondary-muted">{term}</dt>
-            <dd className="whitespace-pre-line break-words">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <button type="button" onClick={() => ref.current?.close()} className="btn-primary mx-auto mt-6 flex">
-        Cerrar
-      </button>
-    </dialog>
-  );
-}
-
 export default function ContactForm({ recaptchaSiteKey }: { recaptchaSiteKey: string }) {
   const [values, setValues] = useState(initial);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
-  const [sent, setSent] = useState<typeof initial | null>(null);
+  const router = useRouter();
   const [message, setMessage] = useState("");
   const phoneRef = useRef<HTMLInputElement>(null);
 
@@ -133,9 +80,17 @@ export default function ContactForm({ recaptchaSiteKey }: { recaptchaSiteKey: st
         setMessage(data.message ?? "No pudimos enviar tu mensaje. Inténtalo de nuevo.");
         return;
       }
-      setStatus("idle");
-      setSent(values);
-      setValues(initial);
+      saveReceipt({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        phone: values.phone,
+        eventType: values.eventType,
+        eventDate: values.eventDate,
+        city: values.city.trim(),
+        message: values.message.trim(),
+      });
+      // El botón sigue en "Enviando…" hasta cambiar de página: evita envíos dobles.
+      router.push("/contacto/gracias");
     } catch {
       setStatus("error");
       setMessage("No pudimos enviar tu mensaje. Revisa tu conexión e inténtalo de nuevo.");
@@ -146,8 +101,6 @@ export default function ContactForm({ recaptchaSiteKey }: { recaptchaSiteKey: st
   const label = "mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-secondary-soft";
 
   return (
-    <>
-    {sent && <SentDialog data={sent} onClose={() => setSent(null)} />}
     <form onSubmit={onSubmit} noValidate className="card relative grid gap-5 p-6 sm:grid-cols-2 sm:p-8" aria-describedby="form-status">
       {/* Honeypot: invisible para personas. */}
       <div className="absolute -left-[9999px] size-px overflow-hidden" aria-hidden>
@@ -212,6 +165,5 @@ export default function ContactForm({ recaptchaSiteKey }: { recaptchaSiteKey: st
         {message}
       </p>
     </form>
-    </>
   );
 }
